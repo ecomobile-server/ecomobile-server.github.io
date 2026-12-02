@@ -125,7 +125,14 @@ const environment = import.meta.env.PUBLIC_ENVIRONMENT || 'development';
 </html>
 
 <script>
-  import { initScrollTracking, getDeviceType } from '../utils/analytics';
+  import {
+    initScrollTracking,
+    initApplyConversionTracking,
+    getDeviceType,
+  } from '../utils/analytics';
+
+  // Report a Google Ads conversion when an apply CTA opens the form
+  initApplyConversionTracking();
 
   // Initialize tracking on load
   window.addEventListener('load', () => {

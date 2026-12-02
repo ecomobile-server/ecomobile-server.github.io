@@ -145,6 +145,69 @@ export function trackPostHogEvent(
 }
 
 /**
+ * Google Ads conversion tracking
+ *
+ * The landing page has no thank-you URL (apply CTAs open a Google Form), so the
+ * "Lượt gửi biểu mẫu khách hàng tiềm năng" conversion is fired on the apply CTA
+ * click instead. Google Ads applies the conversion action's own counting setting
+ * (e.g. "one" per ad click), so repeated clicks are not double counted there.
+ */
+
+// Recruitment form links (Google Forms). Every apply CTA points here.
+const APPLY_LINK_PATTERN = /^https?:\/\/(forms\.gle|docs\.google\.com\/forms)\//i;
+
+/**
+ * Send the Google Ads conversion event if the Ads tag is configured.
+ */
+export function trackAdsConversion() {
+  const googleAdsId = import.meta.env.PUBLIC_GOOGLE_ADS_ID;
+  const conversionLabel = import.meta.env.PUBLIC_GOOGLE_ADS_CONVERSION_LABEL;
+  if (!googleAdsId || !conversionLabel) return;
+
+  const sendTo = `${googleAdsId}/${conversionLabel}`;
+
+  const sendEvent = () => {
+    if (!window.gtag) return;
+    try {
+      window.gtag('event', 'conversion', {
+        send_to: sendTo,
+        // Beacon keeps the hit alive while the browser navigates to the form
+        transport_type: 'beacon',
+      });
+    } catch (e) {
+      console.error('❌ Google Ads conversion error:', e);
+    }
+  };
+
+  if (window.gtag) {
+    sendEvent();
+  } else {
+    waitForGtag(sendEvent);
+  }
+}
+
+/**
+ * Listen for clicks on apply CTAs and report a Google Ads conversion.
+ * Uses the capture phase so the hit is queued before navigation starts.
+ */
+export function initApplyConversionTracking() {
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target as Element | null;
+      const link = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!link) return;
+
+      const href = link.getAttribute('href') || '';
+      if (!APPLY_LINK_PATTERN.test(href)) return;
+
+      trackAdsConversion();
+    },
+    { capture: true }
+  );
+}
+
+/**
  * Track scroll depth
  */
 let maxScrollDepth = 0;
