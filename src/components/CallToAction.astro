@@ -3,6 +3,7 @@ import "../styles/call-to-action.css";
 
 interface Props {
   title?: string;
+  titleAfter?: string;
   highlightText?: string;
   subtitle?: string;
   deadline?: string;
@@ -13,11 +14,11 @@ interface Props {
 
 const {
   title = "Bắt đầu hành trình",
-  titleAfter = "của mình ngay hôm nay!",
+  titleAfter = "của mình ngay hôm nay",
   highlightText = "làm chủ sản phẩm",
   subtitle = "Eco Mobile chính là bệ phóng giúp bạn khai phá trọn vẹn tiềm năng trên hành trình phát triển sự nghiệp.",
   deadline = "31/01/2027",
-  buttonText = "Gia nhập cùng Eco Mobile",
+  buttonText = "Quan tâm đến chương trình",
   buttonLink = "https://forms.gle/fh1Es1hgc6aewru16",
   notes = [
     "Eco Mobile cam kết tôn trọng và bảo mật mọi thông tin ứng viên cung cấp.",
@@ -25,12 +26,15 @@ const {
     "Mọi thông tin và phản hồi từ ứng viên sẽ được đội ngũ tuyển dụng xử lý nhanh chóng và chuyên nghiệp.",
   ],
 } = Astro.props;
+
+// Optional endpoint that receives step-1 leads (POST JSON). Unset = not sent.
+const leadEndpoint = import.meta.env.PUBLIC_APPLY_LEAD_ENDPOINT || "";
 ---
 
 <section class="cta-section" id="apply">
   <div class="cta-container">
-    <div class="cta-card">
-      <div class="cta-bg-pattern">
+    <div class="cta-card" data-step="1" data-lead-endpoint={leadEndpoint}>
+      <div class="cta-bg-pattern" aria-hidden="true">
         <svg
           width="751"
           height="752"
@@ -53,59 +57,194 @@ const {
           </g>
         </svg>
       </div>
-      <h2 class="cta-title">
-        {title}
-        <span class="cta-highlight">{highlightText}</span>
-        <br />
-        {titleAfter}
-      </h2>
 
-      <p class="cta-subtitle">{subtitle}</p>
+      <!-- ===== Step 1: lead form ===== -->
+      <div class="cta-step cta-step-1">
+        <div class="cta-head">
+          <h2 class="cta-title">
+            {title}
+            <span class="cta-highlight">{highlightText}</span>
+            <br />
+            {titleAfter}
+          </h2>
+          <p class="cta-subtitle">{subtitle}</p>
+        </div>
 
-      <div class="cta-actions">
         <div class="cta-deadline">
           <svg
             width="36"
             height="36"
             viewBox="0 0 36 36"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg">
-            <g clip-path="url(#clip0_266_4093)">
-              <path
-                d="M24.4137 21.1788L19.3943 17.4143V9.74586C19.3943 8.97481 18.7711 8.35156 18 8.35156C17.229 8.35156 16.6057 8.97481 16.6057 9.74586V18.1115C16.6057 18.5507 16.8121 18.9648 17.1634 19.2269L22.7405 23.4098C22.9914 23.598 23.2843 23.6886 23.5756 23.6886C24.0009 23.6886 24.4192 23.4976 24.6925 23.1295C25.1555 22.5145 25.03 21.6403 24.4137 21.1788Z"
-                fill="white"></path>
-              <path
-                d="M18 0C8.07419 0 0 8.07419 0 18C0 27.9258 8.07419 36 18 36C27.9258 36 36 27.9258 36 18C36 8.07419 27.9258 0 18 0ZM18 33.2115C9.61348 33.2115 2.78852 26.3865 2.78852 18C2.78852 9.61348 9.61348 2.78852 18 2.78852C26.3879 2.78852 33.2115 9.61348 33.2115 18C33.2115 26.3865 26.3865 33.2115 18 33.2115Z"
-                fill="white"></path>
-            </g>
-            <defs>
-              <clipPath id="clip0_266_4093">
-                <rect width="36" height="36" fill="white"></rect>
-              </clipPath>
-            </defs>
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true">
+            <path
+              d="M24.4137 21.1788L19.3943 17.4143V9.74586C19.3943 8.97481 18.7711 8.35156 18 8.35156C17.229 8.35156 16.6057 8.97481 16.6057 9.74586V18.1115C16.6057 18.5507 16.8121 18.9648 17.1634 19.2269L22.7405 23.4098C22.9914 23.598 23.2843 23.6886 23.5756 23.6886C24.0009 23.6886 24.4192 23.4976 24.6925 23.1295C25.1555 22.5145 25.03 21.6403 24.4137 21.1788Z"
+              fill="white"></path>
+            <path
+              d="M18 0C8.07419 0 0 8.07419 0 18C0 27.9258 8.07419 36 18 36C27.9258 36 36 27.9258 36 18C36 8.07419 27.9258 0 18 0ZM18 33.2115C9.61348 33.2115 2.78852 26.3865 2.78852 18C2.78852 9.61348 9.61348 2.78852 18 2.78852C26.3879 2.78852 33.2115 9.61348 33.2115 18C33.2115 26.3865 26.3865 33.2115 18 33.2115Z"
+              fill="white"></path>
           </svg>
           <span>Hạn chót ứng tuyển: {deadline}</span>
         </div>
 
-        <a
-          href={buttonLink}
-          class="cta-button"
-          target="_blank"
-          rel="noopener noreferrer">
-          {buttonText}
+        <form class="cta-form" novalidate>
+          <div class="cta-form-panel">
+            <div class="cta-panel-head">
+              <span class="cta-step-badge">Bước 1/2</span>
+              <h3 class="cta-panel-title">Thông tin ứng tuyển</h3>
+            </div>
+
+            <!-- Honeypot: hidden from people, bots fill it and get dropped -->
+            <div class="cta-hp" aria-hidden="true">
+              <label for="apply-website">Website</label>
+              <input id="apply-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="cta-fields">
+              <div class="cta-field">
+                <label class="cta-label" for="apply-name">Họ và tên</label>
+                <input
+                  class="cta-input"
+                  id="apply-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="80"
+                  placeholder="Nguyễn Văn A"
+                  aria-describedby="apply-name-error"
+                />
+                <p class="cta-error" id="apply-name-error" aria-live="polite"></p>
+              </div>
+
+              <div class="cta-field">
+                <label class="cta-label" for="apply-phone">Số điện thoại</label>
+                <input
+                  class="cta-input"
+                  id="apply-phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  maxlength="20"
+                  placeholder="0912 345 678"
+                  aria-describedby="apply-phone-error"
+                />
+                <p class="cta-error" id="apply-phone-error" aria-live="polite"></p>
+              </div>
+
+              <div class="cta-field">
+                <label class="cta-label" for="apply-email">Email</label>
+                <input
+                  class="cta-input"
+                  id="apply-email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  maxlength="120"
+                  placeholder="nguyenvana@gmail.com"
+                  aria-describedby="apply-email-error"
+                />
+                <p class="cta-error" id="apply-email-error" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="cta-button cta-submit">
+            <span class="cta-btn-content">
+              {buttonText}
+              <svg
+                class="cta-arrow-icon"
+                width="52"
+                height="36"
+                viewBox="0 0 52 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
+                <path
+                  d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
+                  fill="#2A6CE0"></path>
+              </svg>
+            </span>
+            <span class="cta-btn-spinner" aria-hidden="true"></span>
+            <img class="cta-btn-check" src="/images/apply/icon-check.svg" alt="" width="48" height="48" />
+          </button>
+        </form>
+      </div>
+
+      <!-- ===== Step 2: success ===== -->
+      <div class="cta-step cta-step-2" hidden>
+        <div class="cta-success-head">
+          <div class="cta-progress" aria-label="Tiến trình ứng tuyển: bước 2 trên 2">
+            <div class="cta-progress-track"></div>
+            <div class="cta-progress-fill"></div>
+            <div class="cta-progress-dot cta-progress-dot-1">
+              <img src="/images/apply/dot-1.svg" alt="" width="56" height="56" />
+              <img class="cta-progress-check" src="/images/apply/icon-check.svg" alt="" width="48" height="48" />
+            </div>
+            <div class="cta-progress-dot cta-progress-dot-2">
+              <img class="cta-progress-ring" src="/images/apply/dot-2-ring.svg" alt="" width="72" height="72" />
+              <img class="cta-progress-dot-2-bg" src="/images/apply/dot-2.svg" alt="" width="96" height="96" />
+              <span class="cta-progress-num">2</span>
+            </div>
+            <p class="cta-progress-label cta-progress-label-1">Bước 1 · Đăng ký</p>
+            <p class="cta-progress-label cta-progress-label-2">Bước 2 · Hoàn thiện đơn</p>
+          </div>
+
+          <h2 class="cta-success-title" tabindex="-1">Đã nhận thông tin!</h2>
+          <p class="cta-success-text">
+            Cảm ơn <strong class="cta-success-name"></strong>, Eco Mobile đã nhận thông tin của bạn. Chỉ còn 1 bước nữa: hoàn thiện đơn ứng tuyển để đội ngũ tuyển dụng đánh giá hồ sơ.
+          </p>
+        </div>
+
+        <div class="cta-deadline">
           <svg
-            class="cta-arrow-icon"
-            width="52"
+            width="36"
             height="36"
-            viewBox="0 0 52 36"
+            viewBox="0 0 36 36"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg">
-            <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true">
             <path
-              d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
-              fill="#2A6CE0"></path>
+              d="M24.4137 21.1788L19.3943 17.4143V9.74586C19.3943 8.97481 18.7711 8.35156 18 8.35156C17.229 8.35156 16.6057 8.97481 16.6057 9.74586V18.1115C16.6057 18.5507 16.8121 18.9648 17.1634 19.2269L22.7405 23.4098C22.9914 23.598 23.2843 23.6886 23.5756 23.6886C24.0009 23.6886 24.4192 23.4976 24.6925 23.1295C25.1555 22.5145 25.03 21.6403 24.4137 21.1788Z"
+              fill="white"></path>
+            <path
+              d="M18 0C8.07419 0 0 8.07419 0 18C0 27.9258 8.07419 36 18 36C27.9258 36 36 27.9258 36 18C36 8.07419 27.9258 0 18 0ZM18 33.2115C9.61348 33.2115 2.78852 26.3865 2.78852 18C2.78852 9.61348 9.61348 2.78852 18 2.78852C26.3879 2.78852 33.2115 9.61348 33.2115 18C33.2115 26.3865 26.3865 33.2115 18 33.2115Z"
+              fill="white"></path>
           </svg>
-        </a>
+          <span>Hạn chót ứng tuyển: {deadline}</span>
+        </div>
+
+        <div class="cta-success-actions">
+          <a
+            href={buttonLink}
+            class="cta-button cta-form-link"
+            target="_blank"
+            rel="noopener noreferrer">
+            <span class="cta-btn-content">
+              Hoàn thiện đơn ứng tuyển
+              <svg
+                class="cta-arrow-icon"
+                width="52"
+                height="36"
+                viewBox="0 0 52 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
+                <path
+                  d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
+                  fill="#2A6CE0"></path>
+              </svg>
+            </span>
+            <span class="cta-btn-spinner" aria-hidden="true"></span>
+            <img class="cta-btn-check" src="/images/apply/icon-check.svg" alt="" width="48" height="48" />
+          </a>
+          <button type="button" class="cta-later">Liên hệ sau</button>
+          <p class="cta-later-hint" aria-live="polite" hidden></p>
+        </div>
       </div>
     </div>
 
@@ -133,22 +272,16 @@ const {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // Add a small delay for better effect
             setTimeout(() => {
               ctaHighlight.classList.add("visible");
             }, 300);
-            // Stop observing after animation triggers
             observer.unobserve(entry.target);
           }
         });
       },
-      {
-        threshold: 0.3, // Trigger when 30% of the section is visible
-        rootMargin: "0px",
-      },
+      { threshold: 0.3, rootMargin: "0px" },
     );
 
-    // Observe the CTA section
     const ctaSection = document.querySelector(".cta-section");
     if (ctaSection) {
       observer.observe(ctaSection);
@@ -163,15 +296,205 @@ const {
     trackCTAClick,
   } from "../utils/analytics";
 
-  // Track section visibility
+  type FieldName = "name" | "phone" | "email";
+
+  const card = document.querySelector<HTMLElement>(".cta-card");
+  const form = card?.querySelector<HTMLFormElement>(".cta-form");
+
   trackSectionView("apply", "ApplicationSEC_Show");
 
-  // Track CTA button click
-  const ctaButton = document.querySelector(".cta-button");
-  if (ctaButton) {
-    ctaButton.addEventListener("click", () => {
+  if (card && form) {
+    const leadEndpoint = card.dataset.leadEndpoint || "";
+    const submitButton = form.querySelector<HTMLButtonElement>(".cta-submit")!;
+    const step1 = card.querySelector<HTMLElement>(".cta-step-1")!;
+    const step2 = card.querySelector<HTMLElement>(".cta-step-2")!;
+    const laterButton = card.querySelector<HTMLButtonElement>(".cta-later")!;
+    const laterHint = card.querySelector<HTMLElement>(".cta-later-hint")!;
+    const formLink = card.querySelector<HTMLAnchorElement>(".cta-form-link")!;
+
+    const fields: FieldName[] = ["name", "phone", "email"];
+    const input = (name: FieldName) =>
+      form.elements.namedItem(name) as HTMLInputElement;
+
+    const normalizePhone = (value: string) =>
+      value.replace(/[\s.\-()]/g, "").replace(/^\+84/, "0");
+
+    const validators: Record<FieldName, (value: string) => string> = {
+      // Same rule as the Apps Script, so valid-looking leads are never dropped there.
+      name: (v) =>
+        /^[\p{L}\s.'-]{2,80}$/u.test(v.trim().replace(/\s+/g, " "))
+          ? ""
+          : "Vui lòng nhập họ và tên.",
+      phone: (v) =>
+        /^0\d{9}$/.test(normalizePhone(v))
+          ? ""
+          : "Số điện thoại chưa đúng (10 số, VD: 0912 345 678).",
+      email: (v) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+          ? ""
+          : "Email chưa đúng (VD: ten@gmail.com).",
+    };
+
+    const setError = (name: FieldName, message: string) => {
+      const el = input(name);
+      const error = form.querySelector<HTMLElement>(`#apply-${name}-error`)!;
+      error.textContent = message;
+      el.classList.toggle("is-invalid", Boolean(message));
+      el.setAttribute("aria-invalid", message ? "true" : "false");
+    };
+
+    // Once a field shows an error, re-check it as the user types so the
+    // error clears as soon as the value becomes valid.
+    fields.forEach((name) => {
+      input(name).addEventListener("input", () => {
+        if (input(name).classList.contains("is-invalid")) {
+          setError(name, validators[name](input(name).value));
+        }
+      });
+    });
+
+    const shake = () => {
+      submitButton.classList.remove("is-shaking");
+      void submitButton.offsetWidth; // restart the animation
+      submitButton.classList.add("is-shaking");
+    };
+    submitButton.addEventListener("animationend", (e) => {
+      if (e.animationName === "ctaShake") submitButton.classList.remove("is-shaking");
+    });
+
+    const sendLead = (payload: Record<string, unknown>) => {
+      if (!leadEndpoint) return;
+      const body = JSON.stringify({
+        ...payload,
+        website: (form.elements.namedItem("website") as HTMLInputElement).value,
+        submittedAt: new Date().toISOString(),
+        page: window.location.href,
+      });
+      // text/plain keeps this a "simple" CORS request (works with Apps Script).
+      fetch(leadEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body,
+        keepalive: true,
+        mode: "no-cors",
+      }).catch((err) => console.error("❌ Lead submit error:", err));
+    };
+
+    const newLeadId = () =>
+      crypto.randomUUID?.() ??
+      `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+
+    let lead = { leadId: "", name: "", phone: "", email: "" };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
       trackEvent("ApplicationSEC_CTA_Clicked");
+
+      let firstInvalid: HTMLInputElement | null = null;
+      fields.forEach((name) => {
+        const message = validators[name](input(name).value);
+        setError(name, message);
+        if (message && !firstInvalid) firstInvalid = input(name);
+      });
+
+      if (firstInvalid) {
+        const target = firstInvalid as HTMLInputElement;
+        trackEvent("ApplicationSEC_Form_Invalid");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.focus({ preventScroll: true });
+        shake();
+        return;
+      }
+
+      lead = {
+        leadId: newLeadId(),
+        name: input("name").value.trim().replace(/\s+/g, " "),
+        phone: normalizePhone(input("phone").value),
+        email: input("email").value.trim(),
+      };
+      sendLead({ ...lead, contactLater: false });
+      trackEvent("ApplicationSEC_Form_Submitted");
+      card.querySelector<HTMLElement>(".cta-success-name")!.textContent = lead.name;
+      playSubmitTransition();
+    });
+
+    // ---- Button morph animations (pill ⇄ circle) ----
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, reduceMotion ? 0 : ms));
+
+    // Animate the button's width between two pixel values, then release it.
+    const morphWidth = (el: HTMLElement, from: number, to: number) => {
+      el.style.width = `${from}px`;
+      void el.offsetWidth;
+      el.style.width = `${to}px`;
+    };
+
+    let transitioning = false;
+
+    // Step 1 CTA: label fades → pill shrinks to a circle → spinner → ✓ → step 2.
+    async function playSubmitTransition() {
+      if (transitioning) return;
+      transitioning = true;
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-label", "Đang gửi thông tin");
+
+      const pillWidth = submitButton.offsetWidth;
+      const circle = submitButton.offsetHeight;
+      submitButton.classList.add("is-morphing", "is-collapsed");
+      morphWidth(submitButton, pillWidth, circle);
+
+      await wait(300);
+      submitButton.classList.add("is-loading");
+      await wait(900);
+      submitButton.classList.remove("is-loading");
+      submitButton.classList.add("is-success");
+      await wait(700);
+
+      showStep2(circle);
+    }
+
+    // Step 2 CTA starts as the same ✓ circle, then grows back into a pill.
+    async function showStep2(circle: number) {
+      formLink.classList.add("is-morphing", "is-collapsed", "is-success");
+      formLink.style.width = `${circle}px`;
+
+      step1.hidden = true;
+      step2.hidden = false;
+      card.dataset.step = "2";
+      card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      card.querySelector<HTMLElement>(".cta-success-title")!.focus({ preventScroll: true });
+
+      // Let the progress tracker play (tick → bar fill → dot 2) first.
+      await wait(1300);
+
+      formLink.style.width = "";
+      formLink.classList.remove("is-collapsed");
+      const pillWidth = formLink.offsetWidth;
+      formLink.classList.add("is-collapsed");
+      morphWidth(formLink, circle, pillWidth);
+      formLink.classList.remove("is-success");
+      await wait(350);
+      formLink.classList.remove("is-collapsed");
+      await wait(300);
+      formLink.classList.remove("is-morphing");
+      formLink.style.width = "";
+    }
+
+    formLink.addEventListener("click", () => {
+      trackEvent("ApplicationSEC_CompleteForm_Clicked");
       trackCTAClick("Form");
+    });
+
+    laterButton.addEventListener("click", () => {
+      if (laterButton.classList.contains("is-done")) return;
+      sendLead({ ...lead, contactLater: true });
+      trackEvent("ApplicationSEC_ContactLater_Clicked");
+      laterButton.classList.add("is-done");
+      laterButton.textContent = "✓ Đã ghi nhận";
+      laterButton.setAttribute("aria-disabled", "true");
+      laterHint.textContent = `Đội ngũ tuyển dụng sẽ liên hệ với bạn qua số ${lead.phone}.`;
+      laterHint.hidden = false;
     });
   }
 </script>
