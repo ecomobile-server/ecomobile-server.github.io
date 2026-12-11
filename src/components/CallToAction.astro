@@ -454,29 +454,65 @@ const leadEndpoint = import.meta.env.PUBLIC_APPLY_LEAD_ENDPOINT || "";
       showStep2(circle);
     }
 
-    // Step 2 CTA starts as the same ✓ circle, then grows back into a pill.
+    // Step 1 → step 2: step-1 content fades out (the ✓ circle stays), the card
+    // eases to its new height with content pinned to the bottom so the circle
+    // glides up with it, and step-2 content fades in. Then the ✓ circle grows
+    // back into the "Hoàn thiện đơn ứng tuyển" pill.
     async function showStep2(circle: number) {
-      formLink.classList.add("is-morphing", "is-collapsed", "is-success");
-      formLink.style.width = `${circle}px`;
+      const fromHeight = card.offsetHeight;
 
+      card.classList.add("is-leaving");
+      const top = card.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.3) {
+        card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+      await wait(300);
+
+      const circleTopBefore = submitButton.getBoundingClientRect().top;
       step1.hidden = true;
       step2.hidden = false;
       card.dataset.step = "2";
-      card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+
+      // Measure the pill at rest, before any morph class or transition applies.
+      const pillWidth = formLink.offsetWidth;
+      formLink.classList.add("is-morphing", "is-collapsed", "is-success");
+      formLink.style.width = `${circle}px`;
+      const toHeight = card.offsetHeight;
+
+      card.classList.remove("is-leaving");
+      card.classList.add("is-entering", "is-switching");
+      card.style.height = `${fromHeight}px`;
+
+      // Step 2 has "Liên hệ sau" under the button, so the circle would sit a
+      // little higher; slide it from where step 1 left it instead of jumping.
+      const offset = circleTopBefore - formLink.getBoundingClientRect().top;
+      if (!reduceMotion && Math.abs(offset) > 1) {
+        formLink.animate(
+          [{ transform: `translateY(${offset}px)` }, { transform: "translateY(0)" }],
+          { duration: 500, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+        );
+      }
+
+      void card.offsetHeight;
+      card.style.height = `${toHeight}px`;
+      requestAnimationFrame(() => card.classList.remove("is-entering"));
       card.querySelector<HTMLElement>(".cta-success-title")!.focus({ preventScroll: true });
 
-      // Let the progress tracker play (tick → bar fill → dot 2) first.
-      await wait(1300);
+      await wait(500);
+      card.classList.remove("is-switching");
+      card.style.height = "";
 
-      formLink.style.width = "";
-      formLink.classList.remove("is-collapsed");
-      const pillWidth = formLink.offsetWidth;
-      formLink.classList.add("is-collapsed");
+      // Let the progress tracker play (tick → bar fill → dot 2) first.
+      await wait(1000);
+
+      // Width, padding and colour animate together; the label stays hidden
+      // until the pill is almost full size, then fades in.
+      formLink.classList.add("is-quiet");
+      formLink.classList.remove("is-collapsed", "is-success");
       morphWidth(formLink, circle, pillWidth);
-      formLink.classList.remove("is-success");
-      await wait(350);
-      formLink.classList.remove("is-collapsed");
       await wait(300);
+      formLink.classList.remove("is-quiet");
+      await wait(250);
       formLink.classList.remove("is-morphing");
       formLink.style.width = "";
     }
