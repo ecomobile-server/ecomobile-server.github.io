@@ -310,6 +310,82 @@
   80% { transform: translateX(6px); }
 }
 
+/* Button morph: pill → circle (loading → ✓) and back */
+.cta-btn-content {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.cta-button.is-morphing {
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.35s ease;
+}
+
+.cta-button.is-morphing,
+.cta-button.is-morphing:hover {
+  transform: none;
+  cursor: default;
+}
+
+.cta-button.is-collapsed {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.cta-button.is-collapsed .cta-btn-content {
+  opacity: 0;
+}
+
+.cta-btn-spinner,
+.cta-btn-check {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.cta-btn-spinner {
+  height: 40%;
+  aspect-ratio: 1;
+  border: 4px solid rgba(42, 108, 224, 0.2);
+  border-top-color: #2A6CE0;
+  border-radius: 50%;
+  animation: ctaSpin 0.8s linear infinite;
+}
+
+.cta-btn-check {
+  width: auto;
+  height: 48%;
+  max-width: none;
+}
+
+.cta-button.is-loading .cta-btn-spinner {
+  opacity: 1;
+}
+
+.cta-button.is-success,
+.cta-button.is-success:hover {
+  background: #BAE9F2;
+}
+
+.cta-button.is-success .cta-btn-check {
+  opacity: 1;
+  animation: ctaPop 0.35s ease-out both;
+}
+
+@keyframes ctaSpin {
+  to { rotate: 360deg; }
+}
+
 .cta-arrow-icon {
   display: block;
   flex-shrink: 0;
@@ -770,6 +846,10 @@
   .cta-button svg {
     width: 24px;
     height: 16px;
+  }
+
+  .cta-btn-spinner {
+    border-width: 3px;
   }
 
   .cta-progress {

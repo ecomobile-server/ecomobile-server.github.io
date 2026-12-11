@@ -152,20 +152,24 @@ const leadEndpoint = import.meta.env.PUBLIC_APPLY_LEAD_ENDPOINT || "";
           </div>
 
           <button type="submit" class="cta-button cta-submit">
-            {buttonText}
-            <svg
-              class="cta-arrow-icon"
-              width="52"
-              height="36"
-              viewBox="0 0 52 36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true">
-              <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
-              <path
-                d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
-                fill="#2A6CE0"></path>
-            </svg>
+            <span class="cta-btn-content">
+              {buttonText}
+              <svg
+                class="cta-arrow-icon"
+                width="52"
+                height="36"
+                viewBox="0 0 52 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
+                <path
+                  d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
+                  fill="#2A6CE0"></path>
+              </svg>
+            </span>
+            <span class="cta-btn-spinner" aria-hidden="true"></span>
+            <img class="cta-btn-check" src="/images/apply/icon-check.svg" alt="" width="48" height="48" />
           </button>
         </form>
       </div>
@@ -219,20 +223,24 @@ const leadEndpoint = import.meta.env.PUBLIC_APPLY_LEAD_ENDPOINT || "";
             class="cta-button cta-form-link"
             target="_blank"
             rel="noopener noreferrer">
-            Hoàn thiện đơn ứng tuyển
-            <svg
-              class="cta-arrow-icon"
-              width="52"
-              height="36"
-              viewBox="0 0 52 36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true">
-              <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
-              <path
-                d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
-                fill="#2A6CE0"></path>
-            </svg>
+            <span class="cta-btn-content">
+              Hoàn thiện đơn ứng tuyển
+              <svg
+                class="cta-arrow-icon"
+                width="52"
+                height="36"
+                viewBox="0 0 52 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M47 15.75V20.25L5 21V15L47 15.75Z" fill="#2A6CE0"></path>
+                <path
+                  d="M51.7685 17.9997L34.8215 34.9466L29.9795 30.1046L46.5488 17.9997L29.9795 5.89472L34.8215 1.05273L51.7685 17.9997Z"
+                  fill="#2A6CE0"></path>
+              </svg>
+            </span>
+            <span class="cta-btn-spinner" aria-hidden="true"></span>
+            <img class="cta-btn-check" src="/images/apply/icon-check.svg" alt="" width="48" height="48" />
           </a>
           <button type="button" class="cta-later">Liên hệ sau</button>
           <p class="cta-later-hint" aria-live="polite" hidden></p>
@@ -406,14 +414,72 @@ const leadEndpoint = import.meta.env.PUBLIC_APPLY_LEAD_ENDPOINT || "";
       };
       sendLead({ ...lead, contactLater: false });
       trackEvent("ApplicationSEC_Form_Submitted");
-
       card.querySelector<HTMLElement>(".cta-success-name")!.textContent = lead.name;
+      playSubmitTransition();
+    });
+
+    // ---- Button morph animations (pill ⇄ circle) ----
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, reduceMotion ? 0 : ms));
+
+    // Animate the button's width between two pixel values, then release it.
+    const morphWidth = (el: HTMLElement, from: number, to: number) => {
+      el.style.width = `${from}px`;
+      void el.offsetWidth;
+      el.style.width = `${to}px`;
+    };
+
+    let transitioning = false;
+
+    // Step 1 CTA: label fades → pill shrinks to a circle → spinner → ✓ → step 2.
+    async function playSubmitTransition() {
+      if (transitioning) return;
+      transitioning = true;
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-label", "Đang gửi thông tin");
+
+      const pillWidth = submitButton.offsetWidth;
+      const circle = submitButton.offsetHeight;
+      submitButton.classList.add("is-morphing", "is-collapsed");
+      morphWidth(submitButton, pillWidth, circle);
+
+      await wait(300);
+      submitButton.classList.add("is-loading");
+      await wait(900);
+      submitButton.classList.remove("is-loading");
+      submitButton.classList.add("is-success");
+      await wait(700);
+
+      showStep2(circle);
+    }
+
+    // Step 2 CTA starts as the same ✓ circle, then grows back into a pill.
+    async function showStep2(circle: number) {
+      formLink.classList.add("is-morphing", "is-collapsed", "is-success");
+      formLink.style.width = `${circle}px`;
+
       step1.hidden = true;
       step2.hidden = false;
       card.dataset.step = "2";
-      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       card.querySelector<HTMLElement>(".cta-success-title")!.focus({ preventScroll: true });
-    });
+
+      // Let the progress tracker play (tick → bar fill → dot 2) first.
+      await wait(1300);
+
+      formLink.style.width = "";
+      formLink.classList.remove("is-collapsed");
+      const pillWidth = formLink.offsetWidth;
+      formLink.classList.add("is-collapsed");
+      morphWidth(formLink, circle, pillWidth);
+      formLink.classList.remove("is-success");
+      await wait(350);
+      formLink.classList.remove("is-collapsed");
+      await wait(300);
+      formLink.classList.remove("is-morphing");
+      formLink.style.width = "";
+    }
 
     formLink.addEventListener("click", () => {
       trackEvent("ApplicationSEC_CompleteForm_Clicked");
